@@ -24,34 +24,54 @@ test.describe('small screens (320px)', () => {
 
   test('key pages fit without horizontal scrolling and keep 44px targets', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('.tile')).toHaveCount(3);
+    await expect(page.locator('a.circle')).toHaveCount(3);
     await expect(page.locator('app-recipe-card').first()).toBeVisible();
     await expectNoHorizontalScroll(page);
     await expectTouchTargets(page, 'header');
     await expectTouchTargets(page, '.hero');
+    // Icon-only header: the labels are there for screen readers only.
+    await expect(page.getByRole('link', { name: 'Browse' }).locator('.site-nav__label')).not.toBeInViewport();
 
-    // 16px text stops iOS from zooming into the field.
+    // 16px or more stops iOS from zooming into the field.
     const fontSize = await page
-      .getByRole('searchbox', { name: 'Recipe to search for' })
+      .getByRole('searchbox', { name: 'Search recipes by dish name' })
       .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
     expect(fontSize).toBeGreaterThanOrEqual(16);
 
     await page.goto('/search?q=teriyaki');
     await expect(page.locator('app-recipe-card')).toHaveCount(2);
     await expectNoHorizontalScroll(page);
+    await expectTouchTargets(page, 'main');
 
     await page.goto('/recipe/52773');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expectNoHorizontalScroll(page);
-    await expectTouchTargets(page, '.recipe__summary');
+    await expectTouchTargets(page, '.recipe__info');
+    await expectTouchTargets(page, '.recipe__jump');
 
     await page.goto('/browse');
-    await expect(page.locator('.chip')).toHaveCount(3);
+    await expect(page.locator('a.area')).toHaveCount(3);
     await expectNoHorizontalScroll(page);
 
     await page.goto('/this/does/not/exist');
-    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'This page is off the menu' })).toBeVisible();
     await expectNoHorizontalScroll(page);
+
+    await page.goto('/favourites');
+    await expect(page.getByRole('heading', { name: 'No favourites yet' })).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  });
+});
+
+test.describe('motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('the loading shimmer stops when reduced motion is requested', async ({ page, api }) => {
+    api.delayMs = 2000;
+    await page.goto('/search?q=teriyaki');
+    const skeleton = page.locator('.skeleton').first();
+    await expect(skeleton).toBeVisible();
+    expect(await skeleton.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   });
 });
 

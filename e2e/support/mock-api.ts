@@ -79,7 +79,7 @@ export const CATEGORIES = [
   { name: 'Vegetarian', image: 'https://www.themealdb.com/images/category/vegetarian.png', description: 'No meat.' },
 ];
 
-export const AREAS = [{ name: 'Antiguan, Barbudan' }, { name: 'Italian' }, { name: 'Japanese' }];
+export const AREAS = [{ name: 'Antiguan, Barbudan' }, { name: 'Italian' }, { name: 'Japanese' }, { name: 'Unknown' }];
 
 /** 1x1 transparent PNG. */
 const PIXEL = Buffer.from(
@@ -87,12 +87,19 @@ const PIXEL = Buffer.from(
   'base64',
 );
 
-const summary = ({ id, name, image }: MockRecipe) => ({ id, name, image });
+/** Like the API: a summary carries only the category and cuisine its source knows. */
+const summary = (
+  { id, name, image }: MockRecipe,
+  known: { category?: string | null; area?: string | null } = {},
+) => ({ id, name, image, category: known.category ?? null, area: known.area ?? null });
+const fullSummary = (recipe: MockRecipe) => summary(recipe, recipe);
 const same = (a: string | null, b: string) => (a ?? '').toLowerCase() === b.toLowerCase();
 
 export class MockApi {
   /** When set, every API call answers with this status (e.g. 502). */
   failWith: number | null = null;
+  /** Delay before answering, to observe loading states. */
+  delayMs = 0;
   /** Every API request the app made, as "/path?query". */
   readonly calls: string[] = [];
 
@@ -108,6 +115,9 @@ export class MockApi {
     const path = url.pathname.replace(/^\/api/, '');
     this.calls.push(`${path}${url.search}`);
     const cors = { 'Access-Control-Allow-Origin': '*' };
+    if (this.delayMs) {
+      await new Promise((resolve) => setTimeout(resolve, this.delayMs));
+    }
 
     if (this.failWith) {
       await route.fulfill({
@@ -132,11 +142,9 @@ export class MockApi {
 
     if (path === '/recipes/search') {
       const q = (query.get('q') ?? '').toLowerCase();
-      const matches =
-        query.get('by') === 'ingredient'
-          ? RECIPES.filter((r) => r.ingredients.some((i) => i.name.toLowerCase().includes(q)))
-          : RECIPES.filter((r) => r.name.toLowerCase().includes(q));
-      return ok(matches.map(summary));
+      return query.get('by') === 'ingredient'
+        ? ok(RECIPES.filter((r) => r.ingredients.some((i) => i.name.toLowerCase().includes(q))).map((r) => summary(r)))
+        : ok(RECIPES.filter((r) => r.name.toLowerCase().includes(q)).map(fullSummary));
     }
     if (path === '/recipes/random') {
       return ok(RECIPES[1]);
@@ -151,7 +159,7 @@ export class MockApi {
     if (segments[0] === 'categories' && segments[2] === 'recipes') {
       const category = CATEGORIES.find((c) => same(c.name, segments[1]));
       return category
-        ? ok(RECIPES.filter((r) => same(r.category, category.name)).map(summary))
+        ? ok(RECIPES.filter((r) => same(r.category, category.name)).map((r) => summary(r, { category: category.name })))
         : notFound(`Category "${segments[1]}" was not found.`);
     }
     if (path === '/areas') {
@@ -160,7 +168,7 @@ export class MockApi {
     if (segments[0] === 'areas' && segments[2] === 'recipes') {
       const area = AREAS.find((a) => same(a.name, segments[1]));
       return area
-        ? ok(RECIPES.filter((r) => same(r.area, area.name)).map(summary))
+        ? ok(RECIPES.filter((r) => same(r.area, area.name)).map((r) => summary(r, { area: area.name })))
         : notFound(`Cuisine "${segments[1]}" was not found.`);
     }
     return notFound(`Cannot GET ${path}`);

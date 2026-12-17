@@ -1,54 +1,92 @@
-<h1>Browse recipes</h1>
+<div class="wrap browse">
+  <h1 class="browse__title">Browse recipes</h1>
+  <p class="lead">Pick a category for the kind of meal you want, or a cuisine for where it comes from.</p>
 
-<section class="section" aria-labelledby="browse-categories">
-  <h2 id="browse-categories">Categories</h2>
-  @let categoryState = categories();
-  @switch (categoryState.status) {
-    @case ('success') {
-      <ul class="category-list" role="list">
-        @for (category of categoryState.data; track category.name) {
-          <li>
-            <a class="category" [routerLink]="['/browse/category', category.name]">
-              @if (category.image; as image) {
-                <img class="category__image" [ngSrc]="image" width="320" height="200" alt="" />
-              }
-              <span class="category__text">
-                <span class="category__name">{{ category.name }}</span>
-                <span class="category__description">{{ category.description }}</span>
-              </span>
-            </a>
-          </li>
-        }
-      </ul>
-    }
-    @case ('error') {
-      <app-error-state [message]="categoryState.message" (retry)="retryCategories()" />
-    }
-    @default {
-      <app-loading label="Loading categories…" />
-    }
-  }
-</section>
+  <nav class="toggle browse__jump" aria-label="Jump to">
+    <a class="toggle__btn" routerLink="/browse" fragment="categories">
+      Categories
+      @if (categoryCount() !== null) {
+        <span class="toggle__count">{{ categoryCount() }}</span>
+      }
+    </a>
+    <a class="toggle__btn" routerLink="/browse" fragment="cuisines">
+      Cuisines
+      @if (areaCount() !== null) {
+        <span class="toggle__count">{{ areaCount() }}</span>
+      }
+    </a>
+  </nav>
 
-<section class="section" aria-labelledby="browse-cuisines">
-  <h2 id="browse-cuisines">Cuisines</h2>
-  @let areaState = areas();
-  @switch (areaState.status) {
-    @case ('success') {
-      <p class="muted">TheMealDB lists every cuisine; some have no recipes yet.</p>
-      <ul class="chip-list" role="list">
-        @for (area of areaState.data; track area.name) {
-          <li>
-            <a class="chip" [routerLink]="['/browse/area', area.name]">{{ area.name }}</a>
-          </li>
-        }
-      </ul>
+  <section class="section browse__section" id="categories" aria-labelledby="browse-categories">
+    <h2 id="browse-categories" class="browse__heading">Categories</h2>
+    @let categoryState = categories();
+    @switch (categoryState.status) {
+      @case ('success') {
+        <ul class="tiles" role="list">
+          @for (category of categoryState.data; track category.name; let i = $index) {
+            <li>
+              <a class="tile" [routerLink]="['/browse/category', category.name]">
+                <span class="tile__photo" [style.background]="tones[i % 4]">
+                  @if (category.image; as image) {
+                    <img [ngSrc]="image" fill disableOptimizedSrcset alt="" />
+                  }
+                </span>
+                <span class="tile__name">{{ category.name }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+      @case ('error') {
+        <app-error-state
+          title="We couldn't load the categories"
+          [message]="categoryState.message"
+          (retry)="retryCategories()"
+        />
+      }
+      @default {
+        <p class="visually-hidden" role="status">Loading categories…</p>
+        <ul class="tiles" role="list" aria-hidden="true">
+          @for (i of [0, 1, 2, 3, 4, 5, 6]; track i) {
+            <li class="tile"><span class="tile__photo skeleton"></span><span class="skeleton sk-line"></span></li>
+          }
+        </ul>
+      }
     }
-    @case ('error') {
-      <app-error-state [message]="areaState.message" (retry)="retryAreas()" />
+  </section>
+
+  <section class="section browse__section" id="cuisines" aria-labelledby="browse-cuisines">
+    <h2 id="browse-cuisines" class="browse__heading">Cuisines</h2>
+    @let areaState = areas();
+    @switch (areaState.status) {
+      @case ('success') {
+        <ul class="areas" role="list">
+          @for (area of areaState.data; track area.name) {
+            <li>
+              <a class="area" [routerLink]="['/browse/area', area.name]">
+                {{ area.name }}
+                <app-icon class="area__arrow" name="arrow-right" [size]="18" />
+              </a>
+            </li>
+          }
+        </ul>
+        <p class="meta browse__note">TheMealDB lists every cuisine; some don't have recipes yet.</p>
+      }
+      @case ('error') {
+        <app-error-state
+          title="We couldn't load the cuisines"
+          [message]="areaState.message"
+          (retry)="retryAreas()"
+        />
+      }
+      @default {
+        <p class="visually-hidden" role="status">Loading cuisines…</p>
+        <ul class="areas" role="list" aria-hidden="true">
+          @for (i of [0, 1, 2, 3, 4, 5]; track i) {
+            <li class="area skeleton"></li>
+          }
+        </ul>
+      }
     }
-    @default {
-      <app-loading label="Loading cuisines…" />
-    }
-  }
-</section>
+  </section>
+</div>

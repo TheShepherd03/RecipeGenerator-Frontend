@@ -1,11 +1,9 @@
 import { ResolveFn, Routes } from '@angular/router';
 import { capitalise, pageTitle } from './core/page-title';
 
-/** "Seafood recipes | RecipeGen", "Japanese cuisine | RecipeGen". */
-const browseTitle: ResolveFn<string> = (route) => {
-  const name = capitalise(route.paramMap.get('name') ?? '');
-  return pageTitle(route.data['kind'] === 'category' ? `${name} recipes` : `${name} cuisine`);
-};
+/** "Seafood recipes | RecipeGen", "Japanese recipes | RecipeGen". */
+const browseTitle: ResolveFn<string> = (route) =>
+  pageTitle(`${capitalise(route.paramMap.get('name') ?? '')} recipes`);
 
 /** Follows the query, so it re-runs on every /search navigation. */
 const searchTitle: ResolveFn<string> = (route) => {
@@ -18,12 +16,14 @@ export const routes: Routes = [
     path: '',
     pathMatch: 'full',
     title: pageTitle('Discover recipes'),
+    data: { hasSearch: true },
     loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent),
   },
   { path: 'home', pathMatch: 'full', redirectTo: '' },
   {
     path: 'search',
     title: searchTitle,
+    data: { hasSearch: true },
     runGuardsAndResolvers: 'paramsOrQueryParamsChange',
     loadComponent: () => import('./pages/search/search.component').then((m) => m.SearchComponent),
   },
@@ -61,6 +61,7 @@ export const routes: Routes = [
   {
     path: '**',
     title: pageTitle('Page not found'),
+    data: { hasSearch: true },
     loadComponent: () =>
       import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent),
   },

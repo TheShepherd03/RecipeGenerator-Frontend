@@ -1,35 +1,52 @@
-<nav aria-label="Breadcrumb" class="breadcrumb">
-  <a routerLink="/browse">Browse</a>
-  <span aria-hidden="true">/</span>
-  <span aria-current="page">{{ displayName() }}</span>
-</nav>
+<div class="wrap list-page">
+  <nav aria-label="Breadcrumb" class="breadcrumb">
+    <ol>
+      <li><a routerLink="/browse" [fragment]="isCategory() ? 'categories' : 'cuisines'">Browse</a></li>
+      <li aria-hidden="true">/</li>
+      <li aria-current="page">{{ displayName() }}</li>
+    </ol>
+  </nav>
 
-@let state = recipes();
-@if (state.status === 'error' && state.notFound) {
-  <h1>{{ isCategory() ? 'Category' : 'Cuisine' }} not found</h1>
-  <div class="empty-state">
-    <p>We couldn't find a {{ kindLabel() }} called “{{ name() }}”.</p>
-    <a routerLink="/browse" class="btn btn--primary">See all categories and cuisines</a>
-  </div>
-} @else {
-  <h1>{{ heading() }}</h1>
-  @switch (state.status) {
-    @case ('success') {
-      @if (state.data.length === 0) {
-        <div class="empty-state">
-          <p>There are no {{ displayName() }} recipes yet.</p>
-          <a routerLink="/browse" class="btn btn--secondary">Browse something else</a>
-        </div>
-      } @else {
-        <p class="muted">{{ state.data.length }} {{ state.data.length === 1 ? 'recipe' : 'recipes' }}</p>
-        <app-recipe-grid [recipes]="state.data" [priorityCount]="2" />
+  @let state = recipes();
+  @if (state.status === 'error' && state.notFound) {
+    <div class="empty">
+      <app-illustration name="bowl" />
+      <h1 class="empty__title">{{ isCategory() ? 'Category' : 'Cuisine' }} not found</h1>
+      <p class="empty__text">We couldn't find a {{ kindLabel() }} called “{{ name() }}”.</p>
+      <div class="button-row">
+        <a routerLink="/browse" class="btn btn--primary">See all categories and cuisines</a>
+      </div>
+    </div>
+  } @else {
+    <div class="list-head">
+      <p class="eyebrow">{{ isCategory() ? 'Category' : 'Cuisine' }}</p>
+      <h1>{{ heading() }}</h1>
+      @if (state.status === 'success' && state.data.length > 0) {
+        <p class="list-head__count">{{ state.data.length }} {{ state.data.length === 1 ? 'recipe' : 'recipes' }}</p>
+      }
+    </div>
+    @switch (state.status) {
+      @case ('success') {
+        @if (state.data.length === 0) {
+          <div class="empty">
+            <app-illustration name="bowl" />
+            <p class="empty__title">No {{ displayName() }} recipes yet</p>
+            <p class="empty__text">TheMealDB lists this cuisine but doesn't have recipes for it yet.</p>
+            <div class="button-row">
+              <a routerLink="/browse" fragment="cuisines" class="btn btn--secondary">Browse something else</a>
+            </div>
+          </div>
+        } @else {
+          <app-recipe-grid class="results" [recipes]="state.data" [priorityCount]="4" [rowsOnPhone]="true" />
+        }
+      }
+      @case ('error') {
+        <app-error-state class="results" [message]="state.message" (retry)="retry()" />
+      }
+      @default {
+        <p class="visually-hidden" role="status">Loading recipes…</p>
+        <app-recipe-skeletons class="results" [rowsOnPhone]="true" />
       }
     }
-    @case ('error') {
-      <app-error-state [message]="state.message" (retry)="retry()" />
-    }
-    @default {
-      <app-loading label="Loading recipes…" />
-    }
   }
-}
+</div>

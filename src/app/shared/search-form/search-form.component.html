@@ -1,0 +1,48 @@
+<form class="sf" role="search" aria-label="Recipes" (submit)="submit($event)" novalidate>
+  <div class="toggle sf__toggle" role="group" aria-label="Search by">
+    @for (option of modes; track option.value) {
+      <button
+        type="button"
+        class="toggle__btn"
+        [attr.aria-pressed]="mode() === option.value"
+        (click)="changeMode(option.value)"
+      >
+        {{ option.label }}
+      </button>
+    }
+  </div>
+
+  <div class="sf__row">
+    <label class="visually-hidden" [for]="id + '-q'">{{ copy().label }}</label>
+    <div class="field">
+      <app-icon class="field__icon" name="search" />
+      <input
+        #input
+        class="input sf__input"
+        type="search"
+        [id]="id + '-q'"
+        name="q"
+        maxlength="100"
+        autocomplete="off"
+        enterkeyhint="search"
+        [placeholder]="copy().placeholder"
+        [value]="text()"
+        [attr.aria-invalid]="showHint() || null"
+        [attr.aria-describedby]="showHint() ? id + '-hint' : null"
+        (input)="onInput($event)"
+      />
+      @if (text()) {
+        <button type="button" class="sf__clear" aria-label="Clear search" (click)="clear()">
+          <app-icon name="close" [size]="18" [strokeWidth]="2.2" />
+        </button>
+      }
+    </div>
+    <button type="submit" class="btn btn--primary sf__submit">
+      <app-icon class="sf__submit-icon" name="search" />
+      <span class="sf__submit-text">Search</span>
+    </button>
+  </div>
+  @if (showHint()) {
+    <p class="field-hint sf__hint" [id]="id + '-hint'">Type at least 2 letters to search.</p>
+  }
+</form>

@@ -3,7 +3,8 @@ import { clearFavourites, SUMMARIES } from '../../testing/test-helpers';
 import { FAVOURITES_STORAGE_KEY, FavouritesService } from './favourites.service';
 
 describe('FavouritesService', () => {
-  const [teriyaki, arrabiata] = SUMMARIES;
+  const [teriyaki, arrabiata, salmon] = SUMMARIES;
+  const saved = (recipe: (typeof SUMMARIES)[number]) => ({ category: null, area: null, ...recipe });
 
   beforeEach(() => clearFavourites());
   afterEach(() => clearFavourites());
@@ -25,32 +26,47 @@ describe('FavouritesService', () => {
 
     expect(favourites.favourites().map((r) => r.id)).toEqual(['52771', '52772']);
     expect(favourites.isFavourite('52772')).toBeTrue();
-    expect(stored()).toEqual([arrabiata, teriyaki]);
+    expect(stored()).toEqual([saved(arrabiata), saved(teriyaki)]);
   });
 
-  it('stores only the summary fields', () => {
+  it('keeps category and cuisine, and only the summary fields', () => {
     const favourites = create();
-    favourites.add({ ...teriyaki, extra: 'x' } as typeof teriyaki);
-    expect(stored()).toEqual([teriyaki]);
+    favourites.add({ ...teriyaki, category: 'Chicken', area: 'Japanese', extra: 'x' } as typeof teriyaki);
+    expect(stored()).toEqual([{ ...teriyaki, category: 'Chicken', area: 'Japanese' }]);
   });
 
-  it('toggles and removes', () => {
+  it('removes a favourite and can put it back in the same place', () => {
     const favourites = create();
-    expect(favourites.toggle(teriyaki)).toBeTrue();
-    expect(favourites.toggle(teriyaki)).toBeFalse();
-    expect(favourites.count()).toBe(0);
-
+    favourites.add(salmon);
     favourites.add(arrabiata);
-    favourites.remove('52771');
-    expect(stored()).toEqual([]);
+    favourites.add(teriyaki);
+
+    const removed = favourites.remove('52771');
+    expect(removed).toEqual({ recipe: saved(arrabiata), index: 1 });
+    expect(favourites.favourites().map((r) => r.id)).toEqual(['52772', '52773']);
+    expect(favourites.remove('nope')).toBeNull();
+
+    favourites.restore(removed!);
+    expect(favourites.favourites().map((r) => r.id)).toEqual(['52772', '52771', '52773']);
+    expect(stored().map((r: { id: string }) => r.id)).toEqual(['52772', '52771', '52773']);
+
+    favourites.restore(removed!);
+    expect(favourites.count()).toBe(3);
   });
 
   it('loads what was saved before and skips malformed entries', () => {
     localStorage.setItem(
       FAVOURITES_STORAGE_KEY,
-      JSON.stringify([teriyaki, { id: 3 }, null, 'nope', { id: '9', name: 'No image', image: null }]),
+      JSON.stringify([
+        teriyaki,
+        { id: 3 },
+        null,
+        'nope',
+        { id: '9', name: 'No image', image: null, category: 4 },
+        { id: '10', name: 'Old entry', image: null },
+      ]),
     );
-    expect(create().favourites().map((r) => r.id)).toEqual(['52772', '9']);
+    expect(create().favourites()).toEqual([saved(teriyaki), saved({ id: '10', name: 'Old entry', image: null })]);
   });
 
   it('survives corrupt storage', () => {
@@ -62,6 +78,6 @@ describe('FavouritesService', () => {
     const favourites = create();
     localStorage.setItem(FAVOURITES_STORAGE_KEY, JSON.stringify([arrabiata]));
     window.dispatchEvent(new StorageEvent('storage', { key: FAVOURITES_STORAGE_KEY }));
-    expect(favourites.favourites()).toEqual([arrabiata]);
+    expect(favourites.favourites()).toEqual([saved(arrabiata)]);
   });
 });

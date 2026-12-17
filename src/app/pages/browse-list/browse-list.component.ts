@@ -6,14 +6,17 @@ import { capitalise, pageTitle } from '../../core/page-title';
 import { isBrowseKind } from '../../models/recipe.model';
 import { RecipeApiService } from '../../services/recipe-api.service';
 import { RecipeGridComponent } from '../../shared/recipe-grid/recipe-grid.component';
-import { ErrorStateComponent, LoadingComponent } from '../../shared/status/status.components';
+import { IllustrationComponent } from '../../shared/empty-state/illustration.component';
+import { RecipeSkeletonsComponent } from '../../shared/recipe-skeletons/recipe-skeletons.component';
+import { ErrorStateComponent } from '../../shared/status/status.components';
 
 /** /browse/category/:name and /browse/area/:name. */
 @Component({
   selector: 'app-browse-list',
-  imports: [RouterLink, RecipeGridComponent, LoadingComponent, ErrorStateComponent],
+  imports: [RouterLink, IllustrationComponent, RecipeGridComponent, RecipeSkeletonsComponent, ErrorStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './browse-list.component.html',
+  styleUrl: './browse-list.component.css',
 })
 export class BrowseListComponent {
   private readonly api = inject(RecipeApiService);
@@ -25,9 +28,7 @@ export class BrowseListComponent {
 
   readonly isCategory = computed(() => this.kind() === 'category');
   readonly displayName = computed(() => capitalise(this.name()));
-  readonly heading = computed(() =>
-    this.isCategory() ? `${this.displayName()} recipes` : `${this.displayName()} cuisine`,
-  );
+  readonly heading = computed(() => `${this.displayName()} recipes`);
   readonly kindLabel = computed(() => (this.isCategory() ? 'category' : 'cuisine'));
 
   readonly recipes = loadOnChange(

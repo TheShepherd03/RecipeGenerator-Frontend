@@ -1,68 +1,159 @@
-<section class="hero" aria-labelledby="home-title">
-  <h1 id="home-title">Find something good to cook</h1>
-  <p class="lead">Search hundreds of recipes by name or by the ingredient you already have.</p>
-  <app-search-form formLabel="Recipes" />
+<section class="wrap hero" aria-labelledby="home-title">
+  <div class="hero__text">
+    <p class="eyebrow hero__eyebrow">Free recipes from around the world</p>
+    <h1 id="home-title" class="hero__title">What are we cooking tonight?</h1>
+    <p class="lead hero__lead hide-phone">
+      Look up a dish by name, or start from the ingredient you need to use up. Every recipe comes with its
+      ingredients, step-by-step method, and a video when there is one.
+    </p>
+    <p class="lead hero__lead show-phone">Search by dish, or by the ingredient you need to use up.</p>
 
-  <div class="surprise">
-    <button type="button" class="btn btn--secondary" [disabled]="surprising()" (click)="surprise()">
-      <span aria-hidden="true">🎲</span>
-      {{ surprising() ? 'Picking a recipe…' : 'Surprise me' }}
-    </button>
-    @if (surpriseError(); as message) {
-      <p class="field-error" role="alert">{{ message }}</p>
+    <app-search-form class="hero__search" variant="hero" />
+
+    <div class="hero__chips">
+      <span class="hero__chips-label" id="popular-label">Popular ingredients</span>
+      <ul class="chip-list scroll-row" role="list" aria-labelledby="popular-label">
+        @for (ingredient of ingredients; track ingredient) {
+          <li>
+            <a class="chip" routerLink="/search" [queryParams]="{ q: ingredient.toLowerCase(), by: 'ingredient' }">
+              {{ ingredient }}
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div class="hero__surprise">
+      <app-surprise-button class="hero__surprise-btn block-on-phone" phoneSuffix=" with a random recipe" />
+      <p class="hero__surprise-text">Can't decide? We'll open a random recipe.</p>
+    </div>
+  </div>
+
+  <div class="mosaic" aria-label="Featured today" role="group">
+    @for (recipe of mosaic(); track recipe.id; let first = $first; let i = $index) {
+      <a
+        class="mosaic__tile"
+        [class.mosaic__tile--big]="first"
+        [routerLink]="['/recipe', recipe.id]"
+        [style.background]="tones[i]"
+        [attr.aria-label]="first ? null : recipe.name"
+      >
+        @if (recipe.image; as image) {
+          <img
+            [ngSrc]="image"
+            fill
+            ngSrcset="350w, 500w, 700w"
+            sizes="(max-width: 900px) 50vw, 270px"
+            alt=""
+            [priority]="first"
+          />
+        }
+        @if (first) {
+          <span class="mosaic__label">
+            <span class="eyebrow mosaic__eyebrow">Featured · {{ featuredCategory()?.name }}</span>
+            <span class="mosaic__name">{{ recipe.name }}</span>
+          </span>
+        }
+      </a>
+    } @empty {
+      @if (featured().status !== 'error' && categories().status !== 'error') {
+        @for (i of [0, 1, 2]; track i) {
+          <div class="mosaic__tile skeleton" [class.mosaic__tile--big]="i === 0" aria-hidden="true"></div>
+        }
+      }
     }
   </div>
 </section>
 
-<section aria-labelledby="featured-title" class="section">
-  <h2 id="featured-title">
-    Featured today
-    @if (featuredCategory(); as category) {
-      <span class="muted">· {{ category.name }}</span>
-    }
-  </h2>
-  @let featuredState = featured();
-  @switch (featuredState.status) {
-    @case ('success') {
-      <app-recipe-grid [recipes]="featuredState.data" [priorityCount]="2" />
-    }
-    @case ('error') {
-      <app-error-state [message]="featuredState.message" [retryable]="false" />
-    }
-    @default {
-      @if (categories().status !== 'error') {
-        <app-loading label="Loading featured recipes…" />
-      }
-    }
-  }
-</section>
-
-<section aria-labelledby="categories-title" class="section">
-  <div class="section__header">
-    <h2 id="categories-title">Browse by category</h2>
-    <a routerLink="/browse" class="text-link">All categories and cuisines</a>
+<section class="wrap section" aria-labelledby="categories-title">
+  <div class="section-head">
+    <h2 id="categories-title">
+      <span class="hide-phone">Browse by category</span><span class="show-phone">Categories</span>
+    </h2>
+    <a routerLink="/browse" class="more-link">
+      <span class="hide-phone">All categories and cuisines →</span><span class="show-phone">See all</span>
+    </a>
   </div>
   @let state = categories();
   @switch (state.status) {
     @case ('success') {
-      <ul class="tile-grid" role="list">
-        @for (category of state.data; track category.name) {
+      <ul class="circles scroll-row" role="list">
+        @for (category of homeCategories(); track category.name; let i = $index) {
           <li>
-            <a class="tile" [routerLink]="['/browse/category', category.name]">
-              @if (category.image; as image) {
-                <img class="tile__image" [ngSrc]="image" width="320" height="200" alt="" />
-              }
-              <span class="tile__label">{{ category.name }}</span>
+            <a class="circle" [routerLink]="['/browse/category', category.name]">
+              <span class="circle__photo" [style.background]="tones[i % 4]">
+                @if (category.image; as image) {
+                  <img [ngSrc]="image" fill disableOptimizedSrcset alt="" />
+                }
+              </span>
+              {{ category.name }}
             </a>
           </li>
         }
       </ul>
     }
     @case ('error') {
-      <app-error-state [message]="state.message" (retry)="retry()" />
+      <app-error-state
+        title="We couldn't load the categories"
+        [message]="state.message"
+        (retry)="retry()"
+      />
     }
     @default {
-      <app-loading label="Loading categories…" />
+      <ul class="circles scroll-row" role="list" aria-hidden="true">
+        @for (i of [0, 1, 2, 3, 4, 5, 6, 7]; track i) {
+          <li class="circle"><span class="circle__photo skeleton"></span></li>
+        }
+      </ul>
     }
   }
+</section>
+
+@if (categories().status !== 'error') {
+  <section class="wrap section" aria-labelledby="featured-title">
+    <div class="section-head">
+      <h2 id="featured-title">Featured recipes</h2>
+      @if (featuredCategory(); as category) {
+        <a class="more-link" [routerLink]="['/browse/category', category.name]">More {{ category.name }} recipes →</a>
+      }
+    </div>
+    @let featuredState = featured();
+    @switch (featuredState.status) {
+      @case ('success') {
+        <app-recipe-grid [recipes]="featuredGrid()" />
+      }
+      @case ('error') {
+        <app-error-state
+          title="We couldn't load today's recipes"
+          [message]="featuredState.message"
+          [retryable]="false"
+        />
+      }
+      @default {
+        <p class="visually-hidden" role="status">Loading featured recipes…</p>
+        <app-recipe-skeletons [count]="4" />
+      }
+    }
+  </section>
+}
+
+<section class="wrap section" aria-labelledby="cuisines-title">
+  <div class="band">
+    <div class="band__text">
+      <h2 id="cuisines-title" class="band__title">Cook your way around the world</h2>
+      <p class="band__lead">Pick a cuisine to see every recipe from that kitchen.</p>
+    </div>
+    <ul class="band__chips" role="list">
+      @for (cuisine of cuisines; track cuisine) {
+        <li>
+          <a class="band__chip" [routerLink]="['/browse/area', cuisine]">{{ cuisine }}</a>
+        </li>
+      }
+      <li>
+        <a class="band__chip band__chip--all" routerLink="/browse" fragment="cuisines">
+          All cuisines <app-icon name="arrow-right" [size]="18" />
+        </a>
+      </li>
+    </ul>
+  </div>
 </section>

@@ -1,0 +1,151 @@
+:host {
+  display: block;
+}
+
+.sf__row {
+  display: flex;
+  gap: var(--rg-space-2);
+  min-width: 0;
+}
+
+.sf__input {
+  padding-right: 48px;
+}
+
+.sf__clear {
+  position: absolute;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--rg-tap);
+  height: var(--rg-tap);
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--rg-ink-2);
+  cursor: pointer;
+}
+
+.sf__clear:hover {
+  background: var(--rg-sunken);
+}
+
+.sf__submit {
+  flex: 0 0 auto;
+}
+
+.sf__submit-icon {
+  display: none;
+}
+
+/* Hero: white card with the toggle on top (home page). */
+:host(.search-form--hero) .sf {
+  max-width: 600px;
+  padding: 8px;
+  border: 1.5px solid var(--rg-line-strong);
+  border-radius: 22px;
+  background: var(--rg-surface);
+  box-shadow: var(--rg-shadow-md);
+}
+
+:host(.search-form--hero) .sf__toggle {
+  width: max-content;
+}
+
+:host(.search-form--hero) .sf__row {
+  margin-top: 8px;
+}
+
+:host(.search-form--hero) .sf__input {
+  min-height: 56px;
+  border-color: transparent;
+  background: transparent;
+}
+
+:host(.search-form--hero) .sf__input:focus {
+  border-color: var(--rg-primary);
+}
+
+:host(.search-form--hero) .sf__submit {
+  min-height: 56px;
+  padding: 0 28px;
+}
+
+:host(.search-form--hero) .sf__hint {
+  padding: 0 8px 4px;
+}
+
+/* Bar: toggle, input and button in one row (search page). */
+:host(.search-form--bar) .sf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+:host(.search-form--bar) .sf__row {
+  flex: 1 1 320px;
+}
+
+:host(.search-form--bar) .sf__hint {
+  flex-basis: 100%;
+  margin-top: 0;
+}
+
+@media (max-width: 600px) {
+  .sf__toggle {
+    display: flex;
+    width: 100%;
+  }
+
+  .toggle__btn {
+    flex: 1;
+    padding: 0 8px;
+  }
+
+  :host(.search-form--hero) .sf__toggle {
+    width: 100%;
+  }
+
+  .sf__submit {
+    width: var(--rg-control);
+    padding: 0;
+  }
+
+  :host(.search-form--hero) .sf__submit {
+    width: 52px;
+    min-height: 52px;
+    margin: 2px 0;
+    padding: 0;
+  }
+
+  :host(.search-form--hero) .sf__input {
+    min-height: 56px;
+    padding-left: 16px;
+  }
+
+  :host(.search-form--hero) .field__icon {
+    display: none;
+  }
+
+  .sf__submit-icon {
+    display: inline-flex;
+  }
+
+  .sf__submit-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* On phones the search box comes first, the toggle below it. */
+  :host(.search-form--bar) .sf__row {
+    order: -1;
+    flex-basis: 100%;
+  }
+}

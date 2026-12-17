@@ -1,14 +1,16 @@
 import { NgOptimizedImage } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 import { loadOnChange } from '../../core/load-state';
 import { RecipeApiService } from '../../services/recipe-api.service';
-import { ErrorStateComponent, LoadingComponent } from '../../shared/status/status.components';
+import { IconComponent } from '../../shared/icon/icon.component';
+import { ErrorStateComponent } from '../../shared/status/status.components';
 
 /** /browse: every category and every cuisine (area). */
 @Component({
   selector: 'app-browse',
-  imports: [NgOptimizedImage, RouterLink, LoadingComponent, ErrorStateComponent],
+  imports: [NgOptimizedImage, RouterLink, IconComponent, ErrorStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './browse.component.html',
   styleUrl: './browse.component.css',
@@ -26,9 +28,22 @@ export class BrowseComponent {
 
   readonly areas = loadOnChange(
     () => this.areasAttempt(),
-    () => this.api.areas(),
+    // TheMealDB's "Unknown" area is a placeholder, not a cuisine.
+    () => this.api.areas().pipe(map((areas) => areas.filter((area) => area.name !== 'Unknown'))),
     "We couldn't load the cuisines.",
   );
+
+  readonly categoryCount = computed(() => {
+    const state = this.categories();
+    return state.status === 'success' ? state.data.length : null;
+  });
+
+  readonly areaCount = computed(() => {
+    const state = this.areas();
+    return state.status === 'success' ? state.data.length : null;
+  });
+
+  protected readonly tones = ['var(--rg-ph-1)', 'var(--rg-ph-2)', 'var(--rg-ph-4)', 'var(--rg-ph-3)'];
 
   retryCategories(): void {
     this.categoriesAttempt.update((n) => n + 1);

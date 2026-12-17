@@ -1,0 +1,27 @@
+.list-page {
+  padding-top: 20px;
+}
+
+.list-head {
+  margin-top: 16px;
+}
+
+.list-head h1 {
+  margin-top: 8px;
+}
+
+.list-head__count {
+  margin-top: 10px;
+  color: var(--rg-ink-2);
+}
+
+.results {
+  display: block;
+  margin-top: 32px;
+}
+
+@media (max-width: 600px) {
+  .results {
+    margin-top: 16px;
+  }
+}

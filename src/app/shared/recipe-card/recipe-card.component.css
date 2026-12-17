@@ -1,0 +1,128 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.card {
+  position: relative;
+  height: 100%;
+}
+
+.card__photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--rg-radius-photo);
+}
+
+.card__photo img {
+  object-fit: cover;
+}
+
+.card__title {
+  margin-top: 14px;
+  font-size: var(--rg-text-card);
+  overflow-wrap: anywhere;
+}
+
+.card__link {
+  color: var(--rg-ink);
+  text-decoration: none;
+}
+
+/* The link covers the whole card. */
+.card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--rg-radius-photo);
+}
+
+.card__link:focus-visible {
+  outline: none;
+}
+
+.card__link:focus-visible::after {
+  outline: 3px solid var(--rg-ink);
+  outline-offset: 2px;
+}
+
+.card:hover .card__link {
+  color: var(--rg-ink);
+  text-decoration: underline;
+}
+
+.card__meta {
+  margin-top: 4px;
+  color: var(--rg-ink-3);
+  font-size: var(--rg-text-meta);
+}
+
+.card__heart {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+}
+
+@media (max-width: 600px) {
+  .card__photo {
+    aspect-ratio: 1;
+    border-radius: var(--rg-radius-md);
+  }
+
+  .card__title {
+    margin-top: 10px;
+  }
+
+  .card__meta {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+
+  .card__heart {
+    top: 6px;
+    right: 6px;
+  }
+
+  /* Compact list row: thumbnail, text, heart. */
+  :host(.row-on-phone) .card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-top: 1px solid var(--rg-line-soft);
+  }
+
+  :host(.row-on-phone) .card__photo {
+    flex: 0 0 96px;
+    height: 96px;
+  }
+
+  :host(.row-on-phone) .card__body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  :host(.row-on-phone) .card__title {
+    margin-top: 0;
+    font-size: 18px;
+  }
+
+  :host(.row-on-phone) .card__meta {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+
+  :host(.row-on-phone) .card__link::after {
+    border-radius: 0;
+  }
+
+  :host(.row-on-phone) .card__heart {
+    position: relative;
+    top: auto;
+    right: auto;
+    background: transparent;
+    box-shadow: none;
+  }
+}

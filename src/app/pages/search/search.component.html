@@ -1,46 +1,113 @@
-<h1>Search recipes</h1>
+<div class="wrap search-page">
+  <app-search-form variant="bar" [query]="term()" [by]="mode()" [searchOnModeChange]="true" />
 
-<app-search-form [query]="term()" [by]="mode()" [searchOnModeChange]="true" formLabel="Recipes" />
+  <p class="visually-hidden" role="status">{{ announcement() }}</p>
 
-<p class="visually-hidden" role="status">{{ announcement() }}</p>
-
-<section class="section" aria-labelledby="results-title">
   @let state = results();
   @switch (state.status) {
     @case ('idle') {
-      <h2 id="results-title" class="visually-hidden">Results</h2>
-      <p class="muted">Search by recipe name, like “curry”, or switch to main ingredient, like “salmon”.</p>
-    }
-    @case ('loading') {
-      <h2 id="results-title" class="visually-hidden">Results</h2>
-      <app-loading label="Searching…" />
-    }
-    @case ('error') {
-      <h2 id="results-title" class="visually-hidden">Results</h2>
-      <app-error-state [message]="state.message" (retry)="retry()" />
-    }
-    @case ('success') {
-      <h2 id="results-title" class="results-title">
-        @if (state.data.length === 0) {
-          No recipes found for “{{ term() }}”
-        } @else {
-          {{ state.data.length }} {{ state.data.length === 1 ? 'recipe' : 'recipes' }} with
-          {{ modeLabel() }} “{{ term() }}”
+      <div class="search-head">
+        <h1>Search recipes</h1>
+        <p class="lead">Look up a dish by name, or switch to <strong>Main ingredient</strong> to use up what you have.</p>
+      </div>
+      <p class="chips-label" id="idle-popular">Popular ingredients</p>
+      <ul class="chip-list" role="list" aria-labelledby="idle-popular">
+        @for (ingredient of popular; track ingredient) {
+          <li>
+            <a class="chip" routerLink="/search" [queryParams]="{ q: ingredient.toLowerCase(), by: 'ingredient' }">
+              {{ ingredient }}
+            </a>
+          </li>
         }
-      </h2>
+      </ul>
+    }
+
+    @case ('loading') {
+      <div class="search-head">
+        <h1>{{ heading() }}</h1>
+        <p class="status-line search-head__status">
+          <span class="spinner" aria-hidden="true"></span>
+          {{ mode() === 'ingredient' ? 'Finding recipes with' : 'Finding recipes called' }} “{{ term() }}”…
+        </p>
+      </div>
+      <app-recipe-skeletons class="results" [rowsOnPhone]="true" />
+    }
+
+    @case ('error') {
+      <div class="search-head">
+        <h1>{{ heading() }}</h1>
+      </div>
+      <app-error-state
+        class="results"
+        [illustrated]="true"
+        [message]="state.message + ' Your saved favourites still open while you’re offline.'"
+        (retry)="retry()"
+      >
+        <a class="btn btn--secondary btn--sm" routerLink="/favourites">Open favourites</a>
+      </app-error-state>
+    }
+
+    @case ('success') {
       @if (state.data.length === 0) {
-        <div class="empty-state">
-          <p>
-            @if (mode() === 'name') {
-              Try a shorter name, or search by main ingredient instead.
+        <div class="no-results">
+          <app-illustration name="bowl" />
+          <h1 class="no-results__title">
+            {{ mode() === 'ingredient' ? 'No ingredient matches' : 'No dish called' }} “{{ term() }}”
+          </h1>
+          <p class="no-results__text">
+            @if (mode() === 'ingredient') {
+              Check the spelling, try the singular (“tomato”, not “tomatoes”), or search for it as a dish name.
             } @else {
-              Try a single ingredient such as “chicken” or “rice”, or search by recipe name instead.
+              Check the spelling, try a shorter name (“curry” rather than “chicken curry”), or search by main
+              ingredient instead.
             }
           </p>
+          <div class="button-row">
+            <a class="btn btn--primary" routerLink="/search" [queryParams]="{ q: term(), by: otherMode() }">
+              {{ mode() === 'ingredient' ? 'Search dish names instead' : 'Search by ingredient instead' }}
+            </a>
+            <a class="btn btn--secondary" routerLink="/browse">Browse categories</a>
+          </div>
+          <p class="chips-label" id="fallback-ingredients">Ingredients with lots of recipes</p>
+          <ul class="chip-list" role="list" aria-labelledby="fallback-ingredients">
+            @for (ingredient of fallbackIngredients; track ingredient) {
+              <li>
+                <a class="chip" routerLink="/search" [queryParams]="{ q: ingredient.toLowerCase(), by: 'ingredient' }">
+                  {{ ingredient }}
+                </a>
+              </li>
+            }
+          </ul>
         </div>
       } @else {
-        <app-recipe-grid [recipes]="state.data" [priorityCount]="2" />
+        <div class="search-head page-head">
+          <div>
+            <h1>{{ heading() }}</h1>
+            <p class="search-head__count">{{ summary() }}</p>
+          </div>
+          @if (mode() === 'ingredient') {
+            <p class="callout">
+              <app-icon name="info" [size]="18" />
+              Open a recipe to see its cuisine, ingredients and method.
+            </p>
+          }
+        </div>
+        <h2 class="visually-hidden">Results</h2>
+        <app-recipe-grid class="results" [recipes]="state.data" [priorityCount]="4" [rowsOnPhone]="true" />
+
+        <div class="switch-mode">
+          <p>
+            @if (mode() === 'ingredient') {
+              Looking for a dish called “{{ term() }}” instead?
+            } @else {
+              Want recipes that use “{{ term() }}” as the main ingredient?
+            }
+          </p>
+          <a class="btn btn--outline btn--sm" routerLink="/search" [queryParams]="{ q: term(), by: otherMode() }">
+            {{ mode() === 'ingredient' ? 'Search by dish name' : 'Search by ingredient' }}
+          </a>
+        </div>
       }
     }
   }
-</section>
+</div>

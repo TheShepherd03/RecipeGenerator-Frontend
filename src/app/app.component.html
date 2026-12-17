@@ -1,32 +1,40 @@
 <a class="skip-link" href="#main" (click)="$event.preventDefault(); main.focus()">Skip to main content</a>
 
 <header class="site-header">
-  <div class="site-header__inner container">
-    <a class="brand" routerLink="/">
-      <span aria-hidden="true">🍲</span>
-      RecipeGen
+  <div class="wrap site-header__inner">
+    <a class="site-header__brand" routerLink="/" aria-label="RecipeGen home">
+      <app-logo />
     </a>
+
+    @if (!pageHasSearch()) {
+      <app-quick-search class="site-header__search" [compact]="true" placeholder="Search recipes" />
+    }
+
     <nav class="site-nav" aria-label="Main">
       <ul role="list">
-        @for (link of links; track link.path) {
-          <li>
-            <a
-              [routerLink]="link.path"
-              routerLinkActive="is-active"
-              [routerLinkActiveOptions]="{ exact: link.exact }"
-              ariaCurrentWhenActive="page"
-            >
-              {{ link.label }}
-            </a>
+        @if (pageHasSearch()) {
+          <li class="site-nav__search-text">
+            <a routerLink="/search" routerLinkActive="is-active" ariaCurrentWhenActive="page">Search</a>
           </li>
         }
+        <li class="site-nav__search-icon" [class.site-nav__search-icon--hidden]="pageHasSearch()">
+          <a routerLink="/search" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+            <app-icon name="search" [size]="22" />
+            <span class="visually-hidden">Search</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/browse" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+            <app-icon class="site-nav__icon" name="grid" [size]="22" />
+            <span class="site-nav__label">Browse</span>
+          </a>
+        </li>
         <li>
           <a routerLink="/favourites" routerLinkActive="is-active" ariaCurrentWhenActive="page">
-            Favourites
+            <app-icon class="site-nav__icon" name="heart" [size]="22" />
+            <span class="site-nav__label">Favourites</span>
             @if (favourites.count() > 0) {
-              <span class="badge">
-                {{ favourites.count() }}<span class="visually-hidden"> saved</span>
-              </span>
+              <span class="badge">{{ favourites.count() }}<span class="visually-hidden"> saved</span></span>
             }
           </a>
         </li>
@@ -35,18 +43,21 @@
   </div>
 </header>
 
-<main id="main" #main tabindex="-1" class="container site-main">
+<main id="main" #main tabindex="-1" class="site-main">
   <router-outlet />
 </main>
 
 <footer class="site-footer">
-  <div class="container">
+  <div class="wrap site-footer__inner">
+    <app-logo class="logo--small" [mark]="false" />
     <p>
       Recipes and photos from
       <a href="https://www.themealdb.com" target="_blank" rel="noopener noreferrer">
-        TheMealDB<span class="visually-hidden"> (opens in a new tab)</span>
-      </a>.
-      Favourites are stored in this browser only.
+        TheMealDB<span class="visually-hidden"> (opens in a new tab)</span></a
+      >. Favourites are saved on this device only.
     </p>
   </div>
 </footer>
+
+<app-toast />
+<p class="visually-hidden" role="status">{{ announcer.message() }}</p>

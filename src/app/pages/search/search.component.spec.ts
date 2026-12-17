@@ -24,6 +24,7 @@ describe('SearchComponent', () => {
     await settle(harness);
 
     expect(text(element.querySelector('#results-title'))).toBe('3 recipes with main ingredient “chicken”');
+    expect(text(element.querySelector('p[role="status"]'))).toBe('3 recipes found for chicken');
     expect(element.querySelectorAll('app-recipe-card').length).toBe(3);
     expect(element.querySelector<HTMLInputElement>('input[type="search"]')!.value).toBe('chicken');
     expect(element.querySelector<HTMLInputElement>('input[value="ingredient"]')!.checked).toBeTrue();

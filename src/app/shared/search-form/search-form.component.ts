@@ -39,7 +39,7 @@ let nextId = 0;
       </fieldset>
 
       <label class="search-form__label" [for]="id + '-q'">
-        {{ mode() === 'name' ? 'Recipe name' : 'Main ingredient' }}
+        {{ mode() === 'name' ? 'Recipe to search for' : 'Ingredient to search for' }}
       </label>
       <div class="search-form__row">
         <input

@@ -21,7 +21,7 @@
           <a routerLink="/browse" class="btn btn--secondary">Browse something else</a>
         </div>
       } @else {
-        <p class="muted" role="status">{{ state.data.length }} {{ state.data.length === 1 ? 'recipe' : 'recipes' }}</p>
+        <p class="muted">{{ state.data.length }} {{ state.data.length === 1 ? 'recipe' : 'recipes' }}</p>
         <app-recipe-grid [recipes]="state.data" [priorityCount]="2" />
       }
     }

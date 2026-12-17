@@ -34,6 +34,18 @@ export class SearchComponent {
     'The search failed.',
   );
 
+  /** Read out by screen readers when a search finishes. */
+  readonly announcement = computed(() => {
+    const state = this.results();
+    if (state.status !== 'success') {
+      return '';
+    }
+    const count = state.data.length;
+    return count === 0
+      ? `No recipes found for ${this.term()}`
+      : `${count} ${count === 1 ? 'recipe' : 'recipes'} found for ${this.term()}`;
+  });
+
   retry(): void {
     this.attempt.update((n) => n + 1);
   }

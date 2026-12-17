@@ -68,7 +68,7 @@
             @for (item of r.ingredients; track $index) {
               <li>
                 @if (item.measure) {
-                  <span class="ingredients__measure">{{ item.measure }}</span>
+                  <span class="ingredients__measure">{{ item.measure }}</span>{{ ' ' }}
                 }
                 <span class="ingredients__name">{{ item.name }}</span>
               </li>

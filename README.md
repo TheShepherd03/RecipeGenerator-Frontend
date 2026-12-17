@@ -9,6 +9,18 @@ repository. RecipeGen is read-only: there are no accounts and nothing is written
 
 **Live app:** https://recipe-generator-frontend-two.vercel.app
 
+## Screenshots
+
+| Home | Search |
+| --- | --- |
+| ![Home page with search, Surprise me and categories](docs/screenshots/home.png) | ![Search results for curry](docs/screenshots/search-name.png) |
+
+| Recipe | Browse |
+| --- | --- |
+| ![Recipe page with ingredients and numbered method](docs/screenshots/recipe.png) | ![Browse by category and cuisine](docs/screenshots/browse.png) |
+
+<img src="docs/screenshots/phone-recipe.png" alt="Recipe page on a phone" width="260">
+
 ## Features
 
 - **Home** – a search box with a Dish name / Main ingredient toggle, one-tap popular

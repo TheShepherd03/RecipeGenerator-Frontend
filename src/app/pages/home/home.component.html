@@ -1,0 +1,68 @@
+<section class="hero" aria-labelledby="home-title">
+  <h1 id="home-title">Find something good to cook</h1>
+  <p class="lead">Search hundreds of recipes by name or by the ingredient you already have.</p>
+  <app-search-form formLabel="Recipes" />
+
+  <div class="surprise">
+    <button type="button" class="btn btn--secondary" [disabled]="surprising()" (click)="surprise()">
+      <span aria-hidden="true">🎲</span>
+      {{ surprising() ? 'Picking a recipe…' : 'Surprise me' }}
+    </button>
+    @if (surpriseError(); as message) {
+      <p class="field-error" role="alert">{{ message }}</p>
+    }
+  </div>
+</section>
+
+<section aria-labelledby="featured-title" class="section">
+  <h2 id="featured-title">
+    Featured today
+    @if (featuredCategory(); as category) {
+      <span class="muted">· {{ category.name }}</span>
+    }
+  </h2>
+  @let featuredState = featured();
+  @switch (featuredState.status) {
+    @case ('success') {
+      <app-recipe-grid [recipes]="featuredState.data" [priorityCount]="2" />
+    }
+    @case ('error') {
+      <app-error-state [message]="featuredState.message" [retryable]="false" />
+    }
+    @default {
+      @if (categories().status !== 'error') {
+        <app-loading label="Loading featured recipes…" />
+      }
+    }
+  }
+</section>
+
+<section aria-labelledby="categories-title" class="section">
+  <div class="section__header">
+    <h2 id="categories-title">Browse by category</h2>
+    <a routerLink="/browse" class="text-link">All categories and cuisines</a>
+  </div>
+  @let state = categories();
+  @switch (state.status) {
+    @case ('success') {
+      <ul class="tile-grid" role="list">
+        @for (category of state.data; track category.name) {
+          <li>
+            <a class="tile" [routerLink]="['/browse/category', category.name]">
+              @if (category.image; as image) {
+                <img class="tile__image" [ngSrc]="image" width="320" height="200" alt="" />
+              }
+              <span class="tile__label">{{ category.name }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+    @case ('error') {
+      <app-error-state [message]="state.message" (retry)="retry()" />
+    }
+    @default {
+      <app-loading label="Loading categories…" />
+    }
+  }
+</section>

@@ -1,0 +1,35 @@
+<nav aria-label="Breadcrumb" class="breadcrumb">
+  <a routerLink="/browse">Browse</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{{ displayName() }}</span>
+</nav>
+
+@let state = recipes();
+@if (state.status === 'error' && state.notFound) {
+  <h1>{{ isCategory() ? 'Category' : 'Cuisine' }} not found</h1>
+  <div class="empty-state">
+    <p>We couldn't find a {{ kindLabel() }} called “{{ name() }}”.</p>
+    <a routerLink="/browse" class="btn btn--primary">See all categories and cuisines</a>
+  </div>
+} @else {
+  <h1>{{ heading() }}</h1>
+  @switch (state.status) {
+    @case ('success') {
+      @if (state.data.length === 0) {
+        <div class="empty-state">
+          <p>There are no {{ displayName() }} recipes yet.</p>
+          <a routerLink="/browse" class="btn btn--secondary">Browse something else</a>
+        </div>
+      } @else {
+        <p class="muted" role="status">{{ state.data.length }} {{ state.data.length === 1 ? 'recipe' : 'recipes' }}</p>
+        <app-recipe-grid [recipes]="state.data" [priorityCount]="2" />
+      }
+    }
+    @case ('error') {
+      <app-error-state [message]="state.message" (retry)="retry()" />
+    }
+    @default {
+      <app-loading label="Loading recipes…" />
+    }
+  }
+}

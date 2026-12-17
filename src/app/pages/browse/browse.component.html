@@ -1,0 +1,54 @@
+<h1>Browse recipes</h1>
+
+<section class="section" aria-labelledby="browse-categories">
+  <h2 id="browse-categories">Categories</h2>
+  @let categoryState = categories();
+  @switch (categoryState.status) {
+    @case ('success') {
+      <ul class="category-list" role="list">
+        @for (category of categoryState.data; track category.name) {
+          <li>
+            <a class="category" [routerLink]="['/browse/category', category.name]">
+              @if (category.image; as image) {
+                <img class="category__image" [ngSrc]="image" width="320" height="200" alt="" />
+              }
+              <span class="category__text">
+                <span class="category__name">{{ category.name }}</span>
+                <span class="category__description">{{ category.description }}</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+    @case ('error') {
+      <app-error-state [message]="categoryState.message" (retry)="retryCategories()" />
+    }
+    @default {
+      <app-loading label="Loading categories…" />
+    }
+  }
+</section>
+
+<section class="section" aria-labelledby="browse-cuisines">
+  <h2 id="browse-cuisines">Cuisines</h2>
+  @let areaState = areas();
+  @switch (areaState.status) {
+    @case ('success') {
+      <p class="muted">TheMealDB lists every cuisine; some have no recipes yet.</p>
+      <ul class="chip-list" role="list">
+        @for (area of areaState.data; track area.name) {
+          <li>
+            <a class="chip" [routerLink]="['/browse/area', area.name]">{{ area.name }}</a>
+          </li>
+        }
+      </ul>
+    }
+    @case ('error') {
+      <app-error-state [message]="areaState.message" (retry)="retryAreas()" />
+    }
+    @default {
+      <app-loading label="Loading cuisines…" />
+    }
+  }
+</section>

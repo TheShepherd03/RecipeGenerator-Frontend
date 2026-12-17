@@ -1,1 +1,52 @@
-<router-outlet></router-outlet>
+<a class="skip-link" href="#main" (click)="$event.preventDefault(); main.focus()">Skip to main content</a>
+
+<header class="site-header">
+  <div class="site-header__inner container">
+    <a class="brand" routerLink="/">
+      <span aria-hidden="true">🍲</span>
+      RecipeGen
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul role="list">
+        @for (link of links; track link.path) {
+          <li>
+            <a
+              [routerLink]="link.path"
+              routerLinkActive="is-active"
+              [routerLinkActiveOptions]="{ exact: link.exact }"
+              ariaCurrentWhenActive="page"
+            >
+              {{ link.label }}
+            </a>
+          </li>
+        }
+        <li>
+          <a routerLink="/favourites" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+            Favourites
+            @if (favourites.count() > 0) {
+              <span class="badge">
+                {{ favourites.count() }}<span class="visually-hidden"> saved</span>
+              </span>
+            }
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" #main tabindex="-1" class="container site-main">
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>
+      Recipes and photos from
+      <a href="https://www.themealdb.com" target="_blank" rel="noopener noreferrer">
+        TheMealDB<span class="visually-hidden"> (opens in a new tab)</span>
+      </a>.
+      Favourites are stored in this browser only.
+    </p>
+  </div>
+</footer>

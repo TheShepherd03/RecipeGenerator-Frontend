@@ -1,0 +1,114 @@
+@let state = recipe();
+@switch (state.status) {
+  @case ('success') {
+    @let r = state.data;
+    <article class="recipe">
+      <div class="recipe__media">
+        @if (r.image; as image) {
+          <img
+            class="recipe__image"
+            [ngSrc]="image"
+            width="700"
+            height="700"
+            ngSrcset="350w, 500w, 700w"
+            sizes="(max-width: 48rem) 100vw, 28rem"
+            [alt]="r.name"
+            priority
+          />
+        }
+      </div>
+
+      <div class="recipe__summary">
+        <h1 class="recipe__title">{{ r.name }}</h1>
+
+        @if (r.category || r.area) {
+          <dl class="facts">
+            @if (r.category; as category) {
+              <div>
+                <dt>Category</dt>
+                <dd><a [routerLink]="['/browse/category', category]">{{ category }}</a></dd>
+              </div>
+            }
+            @if (r.area; as area) {
+              <div>
+                <dt>Cuisine</dt>
+                <dd><a [routerLink]="['/browse/area', area]">{{ area }}</a></dd>
+              </div>
+            }
+          </dl>
+        }
+
+        @if (r.tags.length > 0) {
+          <ul class="tags" aria-label="Tags">
+            @for (tag of r.tags; track tag) {
+              <li class="tag">{{ tag }}</li>
+            }
+          </ul>
+        }
+
+        <div class="recipe__actions">
+          <app-favourite-button [recipe]="r" />
+          @if (r.youtubeUrl; as youtube) {
+            <a class="btn btn--secondary" [href]="youtube" target="_blank" rel="noopener noreferrer">
+              Watch on YouTube<span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          }
+          @if (r.sourceUrl; as source) {
+            <a class="btn btn--secondary" [href]="source" target="_blank" rel="noopener noreferrer">
+              Original recipe<span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          }
+        </div>
+      </div>
+
+      <section class="recipe__ingredients" aria-labelledby="ingredients-title">
+        <h2 id="ingredients-title">Ingredients</h2>
+        @if (r.ingredients.length > 0) {
+          <ul class="ingredients">
+            @for (item of r.ingredients; track $index) {
+              <li>
+                @if (item.measure) {
+                  <span class="ingredients__measure">{{ item.measure }}</span>
+                }
+                <span class="ingredients__name">{{ item.name }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">No ingredients listed.</p>
+        }
+      </section>
+
+      <section class="recipe__steps" aria-labelledby="steps-title">
+        <h2 id="steps-title">Method</h2>
+        @if (r.steps.length > 0) {
+          <ol class="steps">
+            @for (step of r.steps; track $index) {
+              <li>{{ step }}</li>
+            }
+          </ol>
+        } @else {
+          <p class="muted">No instructions listed.</p>
+        }
+      </section>
+    </article>
+  }
+  @case ('error') {
+    @if (state.notFound) {
+      <h1>Recipe not found</h1>
+      <div class="empty-state">
+        <p>This recipe doesn't exist, or it has been removed from TheMealDB.</p>
+        <div class="button-row">
+          <a routerLink="/search" class="btn btn--primary">Search recipes</a>
+          <a routerLink="/browse" class="btn btn--secondary">Browse</a>
+        </div>
+      </div>
+    } @else {
+      <h1>Recipe</h1>
+      <app-error-state [message]="state.message" (retry)="retry()" />
+    }
+  }
+  @default {
+    <app-loading label="Loading recipe…" />
+  }
+}

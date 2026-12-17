@@ -11,31 +11,41 @@ repository. RecipeGen is read-only: there are no accounts and nothing is written
 
 ## Features
 
-- **Home** – a search box, a **Surprise me** button that opens a random recipe, a featured
-  category of the day with four of its recipes, and a tile for every category.
-- **Search** – by recipe name or by main ingredient, chosen with a two-option toggle. The
-  query lives in the URL (`/search?q=salmon&by=ingredient`), so results survive a reload and
-  can be shared. Loading, "no results" (with a tip for the other mode) and error states with
-  a **Try again** button.
-- **Browse** – every category (with its description) and every cuisine, each opening a list
-  of its recipes. Unknown names show a "not found" message; cuisines without recipes say so.
-- **Recipe page** – photo, category and cuisine (linking to their lists), tags, ingredients
-  with measures, numbered steps, and links to the YouTube video and original source when
-  TheMealDB has them.
-- **Favourites** – save or remove a recipe from its page. Favourites are kept in
-  `localStorage` (this browser only), stay in sync across tabs, show as a count in the header
-  and are listed on the Favourites page.
-- **404 page** for unknown URLs, and a page title for every route (search and recipe titles
-  follow the query and the recipe).
-- **Accessible** – WCAG AA colour contrast, a skip link, labelled controls, visible keyboard
-  focus, 44px touch targets, 16px inputs (no iOS zoom), status messages announced to screen
-  readers, focus moved to the new page after navigation, and a layout that works at 320px.
+- **Home** – a search box with a Dish name / Main ingredient toggle, one-tap popular
+  ingredients, a saffron **Surprise me** button that opens a random recipe, a mosaic and a row
+  of recipes from the featured category of the day, category circles, and a band of cuisines.
+- **Search** – by dish name or by main ingredient; the field's label and placeholder follow the
+  mode. The query lives in the URL (`/search?q=salmon&by=ingredient`), so results survive a
+  reload and can be shared. The search bar stays visible in every state: skeleton cards while
+  loading, a no-results page with spelling tips and a switch-mode button, an error that keeps
+  the query and offers **Try again**, and a "Looking for a dish called … instead?" suggestion
+  under the results. Ingredient results show only name and photo, because the API does not
+  know their category or cuisine.
+- **Browse** – every category and every cuisine (TheMealDB's placeholder "Unknown" area is
+  hidden), each opening a list of its recipes. Unknown names show a "not found" message, and
+  cuisines without recipes say so.
+- **Recipe page** – photo, category and cuisine labels (linking to their lists), tags,
+  ingredients with measures in their own column, numbered steps, YouTube and source links when
+  TheMealDB has them, a Save button, jump links to Ingredients and Method on phones, and more
+  recipes from the same category.
+- **Favourites** – the heart on every card and the Save button on the recipe page. Favourites
+  live in `localStorage` (this browser only), stay in sync across tabs and show as a count in
+  the header. Removing one is immediate and offers **Undo** in a six-second toast (paused while
+  hovered or focused) that puts the recipe back in its place.
+- **404 page** with a dish-name search, and a page title for every route (search and recipe
+  titles follow the query and the recipe).
+- **Accessible** – WCAG AA contrast, a skip link, labelled controls, a 3px focus outline, 44px
+  touch targets, 17px inputs (no iOS zoom), cards with one link and a separate heart button
+  (never a button inside a link), status messages announced to screen readers, focus moved to
+  the new page after navigation, the loading shimmer off with reduced motion, and layouts that
+  work from 320px up (icon-only header and sideways-scrolling rows on phones).
 
 ## Tech stack
 
 - [Angular 20](https://angular.dev) – standalone components, signals, zoneless change detection,
   OnPush everywhere, lazy-loaded routes
 - TypeScript (strict mode) and plain CSS with design tokens
+- Bricolage Grotesque and Inter, self-hosted variable fonts from [Fontsource](https://fontsource.org)
 - `NgOptimizedImage` with a TheMealDB image loader
 - ESLint ([angular-eslint](https://github.com/angular-eslint/angular-eslint), including the
   template accessibility rules)
@@ -50,12 +60,16 @@ src/
     app.config.ts          zoneless CD, router (input binding, scroll restoration),
                            HttpClient (fetch), image loader
     app.routes.ts          lazy-loaded routes and page titles
-    app.component.*        shell: skip link, header navigation, footer
+    app.component.*        shell: skip link, header (search, navigation), footer, toast,
+                           live region
     core/                  API_URL token, HTTP error -> user message, LoadState helper,
-                           image loader, "of the day" picks, page titles
+                           image loader, "of the day" picks, home content, page titles
     models/                API contract types
-    services/              RecipeApiService (HTTP), FavouritesService (localStorage)
-    shared/                recipe card and grid, search form, favourite button,
+    services/              RecipeApiService (HTTP), FavouritesService (localStorage),
+                           FavouriteActionsService (save / remove with Undo),
+                           ToastService, AnnouncerService
+    shared/                recipe card, grid and skeletons, search form, quick search,
+                           Surprise me, toast, icons, logo, illustrations,
                            loading and error states
     pages/                 home, search, browse, browse-list, recipe-detail,
                            favourites, not-found
@@ -78,10 +92,16 @@ Key decisions:
 - **Images.** TheMealDB serves recipe photos at `/small`, `/medium` and `/large` sizes; the
   custom `NgOptimizedImage` loader puts them in the `srcset`, so phones download the small
   ones. The first cards on a page load with priority.
-- **A small design-token layer.** `src/styles.css` defines colours, type sizes, spacing,
-  radii and the touch-target size as CSS custom properties, plus shared `.btn`, `.input`,
-  `.chip`, `.card-grid`, `.empty-state` and `.notice` classes. Component styles only use the
-  tokens.
+- **A design-token layer.** `src/styles.css` defines the palette (cream and ink surfaces;
+  paprika only for primary actions, saffron only for Surprise me, herb green for categories
+  and calm information), type sizes that step down at 600px, a 4px spacing scale, radii and two
+  shadows for floating controls, plus shared classes for buttons, inputs, the mode toggle,
+  chips, labels, card grids, skeletons and empty states. Component styles only use the tokens.
+- **Fonts without a third party.** Bricolage Grotesque (headings) and Inter (body) come from
+  Fontsource packages; the build copies the Latin variable files to `/fonts`, `index.html`
+  preloads them, and `font-display: swap` with a system fallback shows text immediately.
+- **Cards are one link.** The title link stretches over the whole card; the heart is a
+  separate `aria-pressed` button layered on top, named after the recipe.
 
 ## Getting started
 
@@ -127,12 +147,14 @@ npm run test:ci
 ```
 
 Jasmine specs cover the API service (URLs and parameters), the favourites service
-(persistence, malformed storage, cross-tab sync), the error messages, image loader and
+(persistence, malformed storage, cross-tab sync, restoring a removed favourite), the Undo
+toast and its timer, the error messages, image loader and
 title helpers, and every page, opened through the real routes with `RouterTestingHarness`:
-home (tiles, featured recipes, Surprise me), search (URL-driven query, empty, error and
-retry, validation, mode toggle), browse and the category and cuisine lists (including
-404s), the recipe page (ingredients, steps, links, favourites, 404, retry), favourites, the
-app shell and the 404 route. They use `HttpTestingController`, so no API is needed. Google
+home (category circles, featured mosaic and cards, Surprise me), search (URL-driven query,
+skeletons, empty, error and retry, two-letter hint, mode toggle and switch-mode links), browse
+and the category and cuisine lists (including 404s), the recipe page (ingredients, steps,
+links, more recipes, Save with Undo, 404, retry), favourites (meta lines, Undo), and the app
+shell (header search, navigation, toast focus, 404 route). They use `HttpTestingController`, so no API is needed. Google
 Chrome must be installed for the headless runner.
 
 ### End-to-end tests
@@ -145,9 +167,10 @@ npm run e2e
 Playwright starts `ng serve` on port 4300 and answers every API request with an in-memory
 mock of the RecipeGen API (`e2e/support/mock-api.ts`); TheMealDB images are answered with a
 1x1 PNG, so the suite runs without a backend or internet access. It covers searching by name
-and ingredient (including reloads, empty and error states), browsing, the recipe page,
-Surprise me, saving and removing favourites across reloads, unknown recipes, the 404 page,
-the skip link, and a 320px check for horizontal scrolling, 44px touch targets and 16px
+and ingredient (including reloads, switch-mode links, empty and error states), browsing, the
+recipe page, Surprise me, saving favourites across reloads and removing them with Undo, the
+toast timeout, unknown recipes, the 404 page, the skip link, the shimmer under reduced motion,
+and a 320px check for horizontal scrolling, 44px touch targets, the icon-only header and 16px+
 inputs.
 
 ## Deployment
